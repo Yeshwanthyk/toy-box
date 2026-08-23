@@ -32,8 +32,17 @@
   const overlayMsg = document.getElementById("overlayMsg");
   const playBtn = document.getElementById("playBtn");
   const pauseBtn = document.getElementById("pauseBtn");
-  const soundBtn = document.getElementById("soundBtn");
   const frame = document.querySelector(".board-frame");
+  const mascot = document.getElementById("mascot");
+
+  // the little buddy who reacts to the game
+  function setMood(face) {
+    if (!mascot) return;
+    mascot.textContent = face;
+    mascot.classList.remove("pop");
+    void mascot.offsetWidth;
+    mascot.classList.add("pop");
+  }
 
   // ————— state —————
   let grid, cur, nextKey, bag = [];
@@ -46,11 +55,9 @@
 
   // ————— audio (tiny happy bloops) —————
   let actx = null;
-  let soundOn = localStorage.getItem("bp-sound") !== "off";
-  soundBtn.classList.toggle("muted", !soundOn);
 
   function beep(freq, dur = 0.09, type = "sine", gain = 0.16, when = 0) {
-    if (!soundOn) return;
+    if (!window.KidHub || !KidHub.soundOn) return;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") actx.resume();
@@ -139,24 +146,33 @@
           const gy = cur.y + y, gx = cur.x + x;
           if (gy >= 0) grid[gy][gx] = cur.key;
         }
+    setMood("🙂");
     sLand();
     frame.classList.remove("bump");
     void frame.offsetWidth;      // restart the bump animation
     frame.classList.add("bump");
 
-    clearRows = [];
-    for (let y = 0; y < ROWS; y++) if (grid[y].every(Boolean)) clearRows.push(y);
+    handleLines(checkLines());
+  }
 
-    if (clearRows.length) {
-      phase = "clearing";
-      clearAcc = 0;
-      stars += clearRows.length;
-      scoreEl.textContent = stars;
-      sClear();
-      burstConfetti(clearRows);
-    } else {
-      nextPiece();
-    }
+  function checkLines() {
+    const full = [];
+    for (let y = 0; y < ROWS; y++) if (grid[y].every(Boolean)) full.push(y);
+    return full;
+  }
+
+  function handleLines(full) {
+    if (!full.length) { nextPiece(); return; }
+    phase = "clearing";
+    clearRows = full;
+    clearAcc = 0;
+    stars += full.length;
+    scoreEl.textContent = stars;
+    KidHub.syncStars(stars);
+    sClear();
+    setMood("🤩");
+    KidHub.say(KidHub.praise());
+    burstConfetti(full);
   }
 
   function finishClear() {
@@ -165,6 +181,8 @@
       grid.unshift(Array(COLS).fill(null));
     }
     clearRows = [];
+    dropAcc = 0;
+    phase = "playing";          // resume gravity after the celebration
     nextPiece();
   }
 
@@ -178,6 +196,8 @@
   function gameOver() {
     phase = "over";
     sOver();
+    setMood("😅");
+    KidHub.say("Great try! Play again?");
     showOverlay(
       titleSpans("Great Job!"),
       `You made ${stars} star${stars === 1 ? "" : "s"}! ⭐`
@@ -188,8 +208,8 @@
     grid = emptyGrid();
     bag = [];
     nextKey = null;
-    stars = 0;
-    scoreEl.textContent = "0";
+    stars = (KidHub.current() && KidHub.current().stars) || 0;   // lifetime jar keeps filling
+    scoreEl.textContent = String(stars);
     confetti = [];
     nextPiece();
     phase = "playing";
@@ -442,13 +462,6 @@
   });
   pauseBtn.addEventListener("click", togglePause);
 
-  soundBtn.addEventListener("click", () => {
-    soundOn = !soundOn;
-    soundBtn.classList.toggle("muted", !soundOn);
-    localStorage.setItem("bp-sound", soundOn ? "on" : "off");
-    if (soundOn) sRotate();
-  });
-
   document.addEventListener("contextmenu", e => e.preventDefault());
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && (phase === "playing" || phase === "clearing")) togglePause();
@@ -471,5 +484,12 @@
   grid = emptyGrid();
   resize();
   showOverlay(titleSpans("Block Party!"), "Let's build with blocks!");
+  window.Blocks = { pauseIfPlaying() { if (phase === "playing" || phase === "clearing") togglePause(); } };
+  window.__bp = {                                   // grown-ups' test hook
+    simulateLineClear() {
+      for (let x = 0; x < COLS; x++) grid[ROWS - 1][x] = "T";
+      handleLines(checkLines());
+    },
+  };
   requestAnimationFrame(tick);
 })();

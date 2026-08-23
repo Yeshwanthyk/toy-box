@@ -4,65 +4,128 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#59C3FF" />
-  <title>Block Party! 🧸</title>
+  <title>Toy Box 🧸</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='5' y='5' width='90' height='90' rx='22' fill='%23FFD93D'/><circle cx='50' cy='45' r='20' fill='%23FFF3C4'/></svg>" />
 </head>
 <body>
   <div id="app">
+
+    <!-- shared top bar -->
     <header class="topbar">
-      <div class="star-chip" aria-label="Stars earned">
-        <svg viewBox="0 0 24 24" class="icon star"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>
-        <span id="score">0</span>
+      <div class="left-group">
+        <button class="round-btn small hidden" id="homeBtn" aria-label="Back to toy box">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+        </button>
+        <div class="star-chip" aria-label="Stars earned">
+          <svg viewBox="0 0 24 24" class="icon star"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>
+          <span id="score">0</span>
+        </div>
+        <button class="name-chip" id="nameBtn" aria-label="Choose player">
+          <span id="nameAvatar">🦊</span><span id="nameLabel">Add name</span>
+        </button>
       </div>
       <div class="topbtns">
         <button class="round-btn small" id="soundBtn" aria-label="Sound on or off">
           <svg viewBox="0 0 24 24" class="icon"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="sound-on" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
         </button>
+      </div>
+    </header>
+
+    <!-- ————— HOME ————— -->
+    <section id="screen-home" class="screen">
+      <div class="mascot-big"><span id="homeFace">😊</span></div>
+      <h1 class="home-title"></h1>
+
+      <div class="player-bar">
+        <div id="playersRow" class="players"></div>
+        <form id="playerForm" class="new-player">
+          <input id="nameInput" maxlength="14" placeholder="Type a name" autocomplete="off" autocapitalize="words" enterkeyhint="done" />
+          <button type="submit" aria-label="Add player">+</button>
+        </form>
+      </div>
+
+      <nav class="game-cards" aria-label="Games">
+        <button class="card banana" data-go="blocks">
+          <span class="card-art">🧱</span>
+          <span class="card-name">Blocks</span>
+        </button>
+        <button class="card mint" data-go="ttt">
+          <span class="card-art">⭕️</span>
+          <span class="card-name">Noughts</span>
+        </button>
+        <button class="card blueberry" data-go="c4">
+          <span class="card-art">🔴</span>
+          <span class="card-name">Drop Four</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ————— BLOCK PARTY ————— -->
+    <section id="screen-blocks" class="screen hidden">
+      <div class="blocks-head">
+        <span class="next-label">Next</span>
+        <canvas id="next" width="120" height="80"></canvas>
         <button class="round-btn small" id="pauseBtn" aria-label="Pause">
           <svg viewBox="0 0 24 24" class="icon"><path d="M8 5v14M16 5v14"/></svg>
         </button>
       </div>
-    </header>
-
-    <div class="next-wrap">
-      <span class="next-label">Next</span>
-      <canvas id="next" width="120" height="80"></canvas>
-    </div>
-
-    <main class="board-wrap">
-      <div class="board-frame">
-        <canvas id="board"></canvas>
+      <main class="board-wrap">
+        <div class="board-frame">
+          <canvas id="board"></canvas>
+          <div class="mascot" id="mascot">🙂</div>
+        </div>
+      </main>
+      <nav class="controls" aria-label="Game controls">
+        <button class="ctl pink"   data-act="left"  aria-label="Move left">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="ctl yellow" data-act="rotate" aria-label="Turn">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M20 12a8 8 0 11-2.34-5.66"/><path d="M18 2v5h-5"/></svg>
+        </button>
+        <button class="ctl green"  data-act="right" aria-label="Move right">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button class="ctl blue"   data-act="down"  aria-label="Move down">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg>
+        </button>
+      </nav>
+      <div id="overlay" class="overlay hidden">
+        <div class="card">
+          <h1 id="overlayTitle" class="title"></h1>
+          <p id="overlayMsg" class="msg"></p>
+          <button id="playBtn" class="play-btn">Play</button>
+        </div>
       </div>
-    </main>
+    </section>
 
-    <nav class="controls" aria-label="Game controls">
-      <button class="ctl pink"   data-act="left"  aria-label="Move left">
-        <svg viewBox="0 0 24 24" class="icon"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <button class="ctl yellow" data-act="rotate" aria-label="Turn">
-        <svg viewBox="0 0 24 24" class="icon"><path d="M20 12a8 8 0 11-2.34-5.66"/><path d="M18 2v5h-5"/></svg>
-      </button>
-      <button class="ctl green"  data-act="right" aria-label="Move right">
-        <svg viewBox="0 0 24 24" class="icon"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-      <button class="ctl blue"   data-act="down"  aria-label="Move down">
-        <svg viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg>
-      </button>
-    </nav>
-
-    <div id="overlay" class="overlay hidden">
-      <div class="card">
-        <h1 id="overlayTitle" class="title"></h1>
-        <p id="overlayMsg" class="msg"></p>
-        <button id="playBtn" class="play-btn">Play</button>
+    <!-- ————— NOUGHTS & CROSSES ————— -->
+    <section id="screen-ttt" class="screen hidden">
+      <div class="turn-banner" id="tttTurn"></div>
+      <div class="ttt-board" id="tttBoard"></div>
+      <div class="game-actions">
+        <button class="pill-btn" id="tttMode">🤖 Robot</button>
+        <button class="pill-btn again" id="tttReset">Play again ↺</button>
       </div>
-    </div>
+    </section>
+
+    <!-- ————— CONNECT FOUR ————— -->
+    <section id="screen-c4" class="screen hidden">
+      <div class="turn-banner" id="c4Turn"></div>
+      <div class="c4-board" id="c4Board"></div>
+      <div class="game-actions">
+        <button class="pill-btn" id="c4Mode">🤖 Robot</button>
+        <button class="pill-btn again" id="c4Reset">Play again ↺</button>
+      </div>
+    </section>
   </div>
 
-  <script src="game.js"></script>
+  <script src="app.js?v=3"></script>
+  <script src="game.js?v=3"></script>
+  <script src="tictactoe.js?v=3"></script>
+  <script src="connect4.js?v=3"></script>
 </body>
 </html>
