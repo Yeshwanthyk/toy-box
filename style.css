@@ -239,24 +239,6 @@ body {
 
 #board { display: block; border-radius: 20px; background: #fdf7ec; }
 
-/* the little buddy who watches you play */
-.mascot {
-  position: absolute;
-  right: -14px;
-  bottom: -14px;
-  width: 62px;
-  height: 62px;
-  background: var(--paper);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 36px;
-  box-shadow: 0 5px 0 var(--shadow-ink);
-  z-index: 2;
-}
-.mascot.pop { animation: mpop 0.45s ease; }
-@keyframes mpop { 35% { transform: scale(1.35) rotate(-8deg); } 70% { transform: scale(0.95); } }
-
 .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 
 .ctl {

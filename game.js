@@ -33,16 +33,6 @@
   const playBtn = document.getElementById("playBtn");
   const pauseBtn = document.getElementById("pauseBtn");
   const frame = document.querySelector(".board-frame");
-  const mascot = document.getElementById("mascot");
-
-  // the little buddy who reacts to the game
-  function setMood(face) {
-    if (!mascot) return;
-    mascot.textContent = face;
-    mascot.classList.remove("pop");
-    void mascot.offsetWidth;
-    mascot.classList.add("pop");
-  }
 
   // ————— state —————
   let grid, cur, nextKey, bag = [];
@@ -146,7 +136,6 @@
           const gy = cur.y + y, gx = cur.x + x;
           if (gy >= 0) grid[gy][gx] = cur.key;
         }
-    setMood("🙂");
     sLand();
     frame.classList.remove("bump");
     void frame.offsetWidth;      // restart the bump animation
@@ -170,7 +159,6 @@
     scoreEl.textContent = stars;
     KidHub.syncStars(stars);
     sClear();
-    setMood("🤩");
     KidHub.say(KidHub.praise());
     burstConfetti(full);
   }
@@ -196,7 +184,6 @@
   function gameOver() {
     phase = "over";
     sOver();
-    setMood("😅");
     KidHub.say("Great try! Play again?");
     showOverlay(
       titleSpans("Great Job!"),
@@ -484,7 +471,6 @@
   grid = emptyGrid();
   resize();
   showOverlay(titleSpans("Block Party!"), "Let's build with blocks!");
-  window.Blocks = { pauseIfPlaying() { if (phase === "playing" || phase === "clearing") togglePause(); } };
   window.__bp = {                                   // grown-ups' test hook
     simulateLineClear() {
       for (let x = 0; x < COLS; x++) grid[ROWS - 1][x] = "T";
@@ -492,4 +478,10 @@
     },
   };
   requestAnimationFrame(tick);
+
+  // hooks for the hub (router pauses/reshapes the board)
+  window.Blocks = {
+    pauseIfPlaying() { if (phase === "playing" || phase === "clearing") togglePause(); },
+    onShow() { resize(); },        // board is hidden at boot — measure when shown
+  };
 })();

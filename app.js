@@ -102,7 +102,8 @@
     document.querySelectorAll(".screen").forEach(s =>
       s.classList.toggle("hidden", s.id !== "screen-" + id));
     homeBtn.classList.toggle("hidden", id === "home");
-    if (id !== "blocks" && window.Blocks) window.Blocks.pauseIfPlaying();
+    if (id === "blocks" && window.Blocks) window.Blocks.onShow();
+    else if (id !== "blocks" && window.Blocks) window.Blocks.pauseIfPlaying();
     if (id === "home") renderPlayers();
   }
 
