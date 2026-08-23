@@ -354,9 +354,10 @@
     const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]);
     const bw = Math.max(...xs) - Math.min(...xs) + 1;
     const bh = Math.max(...ys) - Math.min(...ys) + 1;
+    // drawing happens in a logical 120x80 space (scaled up by resize)
     const s = 22;
-    const ox = (nextCv.width - bw * s) / 2 - Math.min(...xs) * s;
-    const oy = (nextCv.height - bh * s) / 2 - Math.min(...ys) * s;
+    const ox = (120 - bw * s) / 2 - Math.min(...xs) * s;
+    const oy = (80 - bh * s) / 2 - Math.min(...ys) * s;
     for (const [x, y] of cells) drawBrick(nctx, ox + x * s, oy + y * s, s, COLORS[nextKey]);
   }
 
@@ -373,10 +374,11 @@
     boardCv.width = COLS * cell * dpr;
     boardCv.height = ROWS * cell * dpr;
     bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const ndprScale = 84 / 120;                 // css size is 84x56
-    nextCv.width = 120 * dpr * ndprScale * 2;
-    nextCv.height = 80 * dpr * ndprScale * 2;
-    nctx.setTransform(dpr * ndprScale * 2, 0, 0, dpr * ndprScale * 2, 0, 0);
+    // logical 120x80 space, supersampled for crisp bricks
+    const ns = 2 * dpr;
+    nextCv.width = 120 * ns;
+    nextCv.height = 80 * ns;
+    nctx.setTransform(ns, 0, 0, ns, 0, 0);
     drawNext();
   }
 
