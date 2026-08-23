@@ -18,7 +18,14 @@
 
   // ————— sound preference + voice —————
   let soundOn = localStorage.getItem("bp-sound") !== "off";
-  soundBtn.classList.toggle("muted", !soundOn);
+
+  function renderSoundState() {
+    soundBtn.classList.toggle("muted", !soundOn);
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+  }
+
+  renderSoundState();
 
   function say(text) {
     if (!soundOn || !("speechSynthesis" in window)) return;
@@ -34,7 +41,7 @@
 
   soundBtn.addEventListener("click", () => {
     soundOn = !soundOn;
-    soundBtn.classList.toggle("muted", !soundOn);
+    renderSoundState();
     localStorage.setItem("bp-sound", soundOn ? "on" : "off");
     if (soundOn) say("Hi!");
   });
@@ -95,7 +102,10 @@
     say(`Hello ${name}!`);
   });
 
-  nameBtn.addEventListener("click", () => showScreen("home"));
+  nameBtn.addEventListener("click", () => {
+    showScreen("home");
+    requestAnimationFrame(() => nameInput.focus());
+  });
 
   // ————— navigation —————
   function showScreen(id) {
@@ -105,6 +115,11 @@
     if (id === "blocks" && window.Blocks) window.Blocks.onShow();
     else if (id !== "blocks" && window.Blocks) window.Blocks.pauseIfPlaying();
     if (id === "home") renderPlayers();
+    window.dispatchEvent(new CustomEvent("kidHub:screenchange", { detail: { id } }));
+    requestAnimationFrame(() => {
+      const dialogAction = document.querySelector(`#screen-${id} .overlay:not(.hidden) button`);
+      (id === "home" ? nameBtn : dialogAction || homeBtn).focus();
+    });
   }
 
   document.querySelectorAll("[data-go]").forEach(el =>

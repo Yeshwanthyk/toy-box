@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#59C3FF" />
   <title>Toy Box 🧸</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,7 +20,7 @@
         <button class="round-btn small hidden" id="homeBtn" aria-label="Back to toy box">
           <svg viewBox="0 0 24 24" class="icon"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
         </button>
-        <div class="star-chip" aria-label="Stars earned">
+        <div class="star-chip" aria-label="Stars earned" aria-live="polite">
           <svg viewBox="0 0 24 24" class="icon star"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>
           <span id="score">0</span>
         </div>
@@ -43,21 +43,22 @@
       <div class="player-bar">
         <div id="playersRow" class="players"></div>
         <form id="playerForm" class="new-player">
-          <input id="nameInput" maxlength="14" placeholder="Type a name" autocomplete="off" autocapitalize="words" enterkeyhint="done" />
+          <label class="sr-only" for="nameInput">Player name</label>
+          <input id="nameInput" maxlength="14" placeholder="Type a name" autocomplete="name" autocapitalize="words" enterkeyhint="done" />
           <button type="submit" aria-label="Add player">+</button>
         </form>
       </div>
 
       <nav class="game-cards" aria-label="Games">
-        <button class="card banana" data-go="blocks">
+        <button class="game-card banana" data-go="blocks">
           <span class="card-art">🧱</span>
           <span class="card-name">Blocks</span>
         </button>
-        <button class="card mint" data-go="ttt">
+        <button class="game-card mint" data-go="ttt">
           <span class="card-art">⭕️</span>
           <span class="card-name">Noughts</span>
         </button>
-        <button class="card blueberry" data-go="c4">
+        <button class="game-card blueberry" data-go="c4">
           <span class="card-art">🔴</span>
           <span class="card-name">Drop Four</span>
         </button>
@@ -92,8 +93,8 @@
           <svg viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg>
         </button>
       </nav>
-      <div id="overlay" class="overlay hidden">
-        <div class="card">
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayMsg">
+        <div class="overlay-card">
           <h1 id="overlayTitle" class="title"></h1>
           <p id="overlayMsg" class="msg"></p>
           <button id="playBtn" class="play-btn">Play</button>
@@ -103,7 +104,7 @@
 
     <!-- ————— NOUGHTS & CROSSES ————— -->
     <section id="screen-ttt" class="screen hidden">
-      <div class="turn-banner" id="tttTurn"></div>
+      <div class="turn-banner" id="tttTurn" aria-live="polite"></div>
       <div class="ttt-board" id="tttBoard"></div>
       <div class="game-actions">
         <button class="pill-btn" id="tttMode">🤖 Robot</button>
@@ -113,7 +114,7 @@
 
     <!-- ————— CONNECT FOUR ————— -->
     <section id="screen-c4" class="screen hidden">
-      <div class="turn-banner" id="c4Turn"></div>
+      <div class="turn-banner" id="c4Turn" aria-live="polite"></div>
       <div class="c4-board" id="c4Board"></div>
       <div class="game-actions">
         <button class="pill-btn" id="c4Mode">🤖 Robot</button>

@@ -42,6 +42,7 @@
   let clearRows = [], clearAcc = 0;
   let confetti = [];
   let cell = 30, dpr = 1;
+  let isVisible = false;
 
   // ————— audio (tiny happy bloops) —————
   let actx = null;
@@ -164,10 +165,9 @@
   }
 
   function finishClear() {
-    for (const y of clearRows) {
-      grid.splice(y, 1);
-      grid.unshift(Array(COLS).fill(null));
-    }
+    const cleared = new Set(clearRows);
+    grid = grid.filter((_, y) => !cleared.has(y));
+    while (grid.length < ROWS) grid.unshift(Array(COLS).fill(null));
     clearRows = [];
     dropAcc = 0;
     phase = "playing";          // resume gravity after the celebration
@@ -225,11 +225,16 @@
   }
   function showOverlay(titleHTML, msg) {
     overlayTitle.innerHTML = titleHTML;
-    overlayMsg.innerHTML = msg;
+    overlayMsg.textContent = msg;
     playBtn.textContent = phase === "start" ? "Play!" : "Play";
     overlay.classList.remove("hidden");
+    if (isVisible) requestAnimationFrame(() => playBtn.focus());
   }
-  function hideOverlay() { overlay.classList.add("hidden"); }
+  function hideOverlay() {
+    const hadFocus = overlay.contains(document.activeElement);
+    overlay.classList.add("hidden");
+    if (hadFocus) pauseBtn.focus();
+  }
 
   // ————— confetti —————
   function burstConfetti(rows) {
@@ -391,7 +396,7 @@
 
   // ————— main loop —————
   function tick(t) {
-    requestAnimationFrame(tick);
+    if (!isVisible) return;
     const dt = Math.min((t - lastT) / 1000, 0.1);
     lastT = t;
 
@@ -409,6 +414,7 @@
 
     if (phase === "playing" || phase === "clearing") updateConfetti(dt);
     drawBoard();
+    requestAnimationFrame(tick);
   }
 
   // ————— input —————
@@ -472,16 +478,27 @@
   resize();
   showOverlay(titleSpans("Block Party!"), "Let's build with blocks!");
   window.__bp = {                                   // grown-ups' test hook
-    simulateLineClear() {
-      for (let x = 0; x < COLS; x++) grid[ROWS - 1][x] = "T";
+    simulateLineClear(rows = 1) {
+      const count = Math.max(1, Math.min(4, rows | 0));
+      for (let y = ROWS - count; y < ROWS; y++)
+        for (let x = 0; x < COLS; x++) grid[y][x] = "T";
       handleLines(checkLines());
     },
+    snapshot() { return { grid: grid.map(row => [...row]), phase, stars }; },
   };
-  requestAnimationFrame(tick);
-
   // hooks for the hub (router pauses/reshapes the board)
   window.Blocks = {
-    pauseIfPlaying() { if (phase === "playing" || phase === "clearing") togglePause(); },
-    onShow() { resize(); },        // board is hidden at boot — measure when shown
+    pauseIfPlaying() {
+      isVisible = false;
+      if (phase === "playing" || phase === "clearing") togglePause();
+    },
+    onShow() {
+      const shouldStartLoop = !isVisible;
+      isVisible = true;
+      lastT = performance.now();
+      resize();
+      drawBoard();
+      if (shouldStartLoop) requestAnimationFrame(tick);
+    },        // board is hidden at boot — measure when shown
   };
 })();

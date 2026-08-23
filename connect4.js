@@ -8,29 +8,39 @@
   const resetBtn = document.getElementById("c4Reset");
   const modeBtn = document.getElementById("c4Mode");
 
-  let grid, over, vsRobot = true, turn;   // grid[row][col], row 0 = top
+  let grid, over, turn, robotTimer, holeEls;   // grid[row][col], row 0 = top
+  let vsRobot = true;
 
   function banner(text) { turnEl.textContent = text; }
 
   function build() {
+    clearTimeout(robotTimer);
     grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     over = false;
     turn = "red";
     boardEl.textContent = "";
+    holeEls = [];
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         const h = document.createElement("button");
         h.className = "c4-hole";
         h.dataset.col = c;
-        h.setAttribute("aria-label", "Column " + (c + 1));
+        h.tabIndex = r === 0 ? 0 : -1;
+        if (r === 0) h.setAttribute("aria-label", `Drop in column ${c + 1}`);
+        else h.setAttribute("aria-hidden", "true");
         h.addEventListener("click", () => tapColumn(c));
+        holeEls.push(h);
         boardEl.appendChild(h);
       }
     nextUp();
   }
 
-  function holes() { return [...boardEl.children]; }
-  const at = (r, c) => holes()[r * COLS + c];
+  const at = (r, c) => holeEls[r * COLS + c];
+
+  function setThinking(thinking) {
+    holeEls.forEach(hole => { hole.disabled = thinking || over; });
+
+  }
   function lowestEmpty(c) {
     for (let r = ROWS - 1; r >= 0; r--) if (!grid[r][c]) return r;
     return -1;
@@ -39,13 +49,16 @@
   function nextUp() {
     if (vsRobot && turn === "yellow") {
       banner("Robot 🤖 is thinking…");
-      setTimeout(() => {
+      setThinking(true);
+      clearTimeout(robotTimer);
+      robotTimer = setTimeout(() => {
         if (!over) {
           const c = pickColumn();
           if (c !== -1) dropAt(lowestEmpty(c), c);
         }
-      }, 650);
+      }, 500);
     } else {
+      setThinking(false);
       banner(vsRobot || turn === "red"
         ? "Your turn — tap a column!"
         : "Player 2's turn!");
@@ -68,6 +81,7 @@
     if (checkWin(r, c, mark)) return;
     if (grid.every(row => row.every(Boolean))) {
       over = true;
+      setThinking(false);
       KidHub.say("Board is full!");
       banner("Nobody wins — play again!");
       return;
@@ -76,21 +90,19 @@
     nextUp();
   }
 
-  function lineAt(r, c, dr, dc, mk) {
-    const cells = [];
-    for (let i = 0; i < 4; i++) {
-      const y = r + dr * i, x = c + dc * i;
-      if (y < 0 || y >= ROWS || x < 0 || x >= COLS || grid[y][x] !== mk) return null;
-      cells.push(at(y, x));
-    }
-    return cells;
-  }
-
   function findLine(r, c, mk) {
     const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
     for (const [dr, dc] of DIRS) {
-      const line = lineAt(r, c, dr, dc, mk) || lineAt(r, c, -dr, -dc, mk);
-      if (line) return line;
+      const line = [at(r, c)];
+      for (const sign of [-1, 1]) {
+        for (let i = 1; i < 4; i++) {
+          const y = r + dr * i * sign, x = c + dc * i * sign;
+          if (y < 0 || y >= ROWS || x < 0 || x >= COLS || grid[y][x] !== mk) break;
+          if (sign < 0) line.unshift(at(y, x));
+          else line.push(at(y, x));
+        }
+      }
+      if (line.length >= 4) return line;
     }
     return null;
   }
@@ -117,6 +129,7 @@
     const line = findLine(r, c, mk);
     if (!line) return false;
     over = true;
+    setThinking(false);
     line.forEach(h => h.firstChild.classList.add("winring"));
     if (mk === "red") {
       KidHub.earnStar();
@@ -135,6 +148,11 @@
     build();
   });
   resetBtn.addEventListener("click", () => { build(); KidHub.say("New game!"); });
+
+  window.addEventListener("kidHub:screenchange", event => {
+    if (event.detail.id !== "c4") clearTimeout(robotTimer);
+    else if (!over && vsRobot && turn === "yellow") nextUp();
+  });
 
   build();
 })();
